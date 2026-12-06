@@ -164,17 +164,29 @@ VARIANTS = [
 def _check_text(text):
     """Gate mirror: UTF-8 text of 1 to 200 characters, not only whitespace.
 
-    Plus two entry-shape rules the gate implies but does not spell out:
-    the entry is ONE line (a newline would split it into two texts for
-    the pairwise judge), and it must read as a studio delay excuse
-    ("delaying the game again") - judge criterion 1 - so an off-topic
-    line can never be submitted by accident.
+    Plus three entry-shape rules the gate implies but does not spell
+    out: the entry is ONE line (a newline would split it into two
+    texts for the pairwise judge); it must read as a studio delay
+    excuse ("delaying the game again") - judge criterion 1 - so an
+    off-topic line can never be submitted by accident; and it must
+    carry at least one concrete-detail token (character creator,
+    six months, jawline) - judge criterion 2 - so a vague excuse
+    can never be submitted by accident. It must also dodge the
+    stock reasons the brief warns about (more polish, more bugs,
+    a difficult year) - judge criterion 3 - unless it turns one
+    inside out, which a bare mention does not.
     """
     assert isinstance(text, str) and text == text.strip() and text, "empty/blank"
     assert 1 <= len(text) <= 200, "length %d outside 1-200" % len(text)
     assert "\n" not in text and "\r" not in text, "must be a single line"
     assert "delaying the game again" in text.lower(), \
         "must read as a studio delay excuse"
+    assert any(t in text.lower() for t in
+               ("character creator", "six months", "jawline")), \
+        "no concrete detail (character creator / six months / jawline)"
+    assert not any(t in text.lower() for t in
+                   ("more polish", "more bugs", "difficult year")), \
+        "stock delay reason the brief warns about"
     text.encode("utf-8")
     return True
 
@@ -191,6 +203,11 @@ def main():
             assert 1 <= len(v) <= 200 and "\n" not in v and v == v.strip()
             v.encode("utf-8")
         _check_text(PICK)
+        # Revised gate (parent, 2026-12-06): the pick must also carry a
+        # concrete detail and dodge the stock reasons - see _check_text.
+        assert "character creator" in PICK.lower()
+        assert not any(t in PICK.lower() for t in
+                       ("more polish", "more bugs", "difficult year"))
         assert VARIANTS[0] == PICK
         assert len(PICK) == 145 and len(PICK.encode("utf-8")) == 145
         assert hashlib.sha256(PICK.encode()).hexdigest().startswith("93dd2dc03fe6")
